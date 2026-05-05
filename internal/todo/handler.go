@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"time"
+	"todo-list/internal"
 
 	"github.com/go-playground/validator/v10"
 )
@@ -33,12 +34,12 @@ func (h *Handler) GetAll(w http.ResponseWriter, r *http.Request) {
 
 	todos, err := h.store.GetAll(r.Context())
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		internal.ResponseWithError(w, err.Error(), http.StatusInternalServerError)
 	}
 
 	response, err := json.Marshal(todos)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		internal.ResponseWithError(w, err.Error(), http.StatusInternalServerError)
 	}
 
 	w.Header().Set("Content-Type", "application/json")
