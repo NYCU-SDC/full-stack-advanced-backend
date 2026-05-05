@@ -45,6 +45,8 @@ func main() {
 	mux.HandleFunc("GET /todos", todoHandler.GetAll)
 	mux.HandleFunc("POST /todos", todoHandler.Create)
 	mux.HandleFunc("GET /todos/{id}", todoHandler.GetByID)
+	mux.HandleFunc("PUT /todos/{id}", todoHandler.Update)
+	mux.HandleFunc("DELETE /todos/{id}", todoHandler.Delete)
 
 	fmt.Println("Server start listening on port: 8080")
 	err = http.ListenAndServe(":8080", mux)
