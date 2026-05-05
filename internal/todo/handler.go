@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"strconv"
 	"time"
 	"todo-list/internal"
 
@@ -48,4 +49,36 @@ func (h *Handler) GetAll(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		return
 	}
+}
+
+func (h *Handler) GetByID(w http.ResponseWriter, r *http.Request) {
+	defer r.Body.Close()
+
+	idRaw := r.PathValue("id")
+	if idRaw == "" {
+		internal.ResponseWithError(w, "id is required", http.StatusBadRequest)
+		return
+	}
+
+	id, err := strconv.ParseInt(idRaw, 10, 32)
+	if err != nil {
+		internal.ResponseWithError(w, "id must be a number", http.StatusBadRequest)
+		return
+	}
+
+	todo, err := h.store.GetByID(r.Context(), int32(id))
+	if err != nil {
+		internal.ResponseWithError(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	response, err := json.Marshal(todo)
+	if err != nil {
+		internal.ResponseWithError(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	_, err = w.Write(response)
 }
