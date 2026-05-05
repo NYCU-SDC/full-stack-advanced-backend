@@ -4,9 +4,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/http"
 	"time"
 	"todo-list/internal/todo"
 
+	"github.com/go-playground/validator/v10"
 	"github.com/golang-migrate/migrate/v4"
 	_ "github.com/golang-migrate/migrate/v4/database/postgres"
 	_ "github.com/golang-migrate/migrate/v4/source/file"
@@ -34,6 +36,20 @@ func main() {
 		panic(err)
 	}
 	fmt.Printf("Created todo: %+v\n", t)
+
+	// Initialize the HTTP server and handlers here
+	todoHandler := todo.NewHandler(todoService, *validator.New())
+
+	// Register routes
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /todos", todoHandler.GetAll)
+
+	fmt.Println("Server start listening on port: 8080")
+	err = http.ListenAndServe(":8080", mux)
+	if err != nil {
+		fmt.Println("Fail to start server:", err)
+		return
+	}
 }
 
 func migrateDatabase() error {
