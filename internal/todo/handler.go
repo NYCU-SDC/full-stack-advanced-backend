@@ -3,6 +3,7 @@ package todo
 import (
 	"context"
 	"encoding/json"
+	"io"
 	"net/http"
 	"strconv"
 	"time"
@@ -28,6 +29,12 @@ func NewHandler(store Store, validator validator.Validate) *Handler {
 		store:     store,
 		validator: validator,
 	}
+}
+
+type CreateRequest struct {
+	Title       string    `json:"title" validate:"required"`
+	Description string    `json:"description" validate:"required"`
+	DueDate     time.Time `json:"due_date" validate:"required"`
 }
 
 func (h *Handler) GetAll(w http.ResponseWriter, r *http.Request) {
@@ -68,6 +75,10 @@ func (h *Handler) GetByID(w http.ResponseWriter, r *http.Request) {
 
 	todo, err := h.store.GetByID(r.Context(), int32(id))
 	if err != nil {
+		if err.Error() == "no rows in result set" {
+			internal.ResponseWithError(w, err.Error(), http.StatusNotFound)
+			return
+		}
 		internal.ResponseWithError(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
@@ -80,5 +91,44 @@ func (h *Handler) GetByID(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
+	_, err = w.Write(response)
+}
+
+func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
+	defer r.Body.Close()
+
+	body, err := io.ReadAll(r.Body)
+	if err != nil {
+		internal.ResponseWithError(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	var req CreateRequest
+	err = json.Unmarshal(body, &req)
+	if err != nil {
+		internal.ResponseWithError(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	err = h.validator.Struct(req)
+	if err != nil {
+		internal.ResponseWithError(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	todo, err := h.store.Create(r.Context(), req.Title, req.Description, req.DueDate)
+	if err != nil {
+		internal.ResponseWithError(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	response, err := json.Marshal(todo)
+	if err != nil {
+		internal.ResponseWithError(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusCreated)
 	_, err = w.Write(response)
 }

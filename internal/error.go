@@ -31,6 +31,15 @@ func NewInternalServerError(detail string) ErrorResponse {
 	}
 }
 
+func NewNotFoundError(detail string) ErrorResponse {
+	return ErrorResponse{
+		Type:   "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/404",
+		Title:  "Not Found",
+		Status: http.StatusNotFound,
+		Detail: detail,
+	}
+}
+
 func ResponseWithError(w http.ResponseWriter, detail string, status int) {
 	var Problem ErrorResponse
 
@@ -39,6 +48,8 @@ func ResponseWithError(w http.ResponseWriter, detail string, status int) {
 		Problem = NewBadRequestError(detail)
 	case http.StatusInternalServerError:
 		Problem = NewInternalServerError(detail)
+	case http.StatusNotFound:
+		Problem = NewNotFoundError(detail)
 	default:
 		Problem = NewInternalServerError("An unexpected error occurred")
 	}

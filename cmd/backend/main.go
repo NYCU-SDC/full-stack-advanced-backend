@@ -43,6 +43,7 @@ func main() {
 	// Register routes
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /todos", todoHandler.GetAll)
+	mux.HandleFunc("POST /todos", todoHandler.Create)
 	mux.HandleFunc("GET /todos/{id}", todoHandler.GetByID)
 
 	fmt.Println("Server start listening on port: 8080")
