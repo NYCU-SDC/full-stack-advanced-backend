@@ -19,6 +19,7 @@ type Store interface {
 	Update(ctx context.Context, id int32, title string, description string, time time.Time) (Todo, error)
 	Delete(ctx context.Context, id int32) error
 }
+
 type Handler struct {
 	store     Store
 	validator validator.Validate
