@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"time"
 	"todo-list/internal/todo"
 
 	"github.com/go-playground/validator/v10"
@@ -31,11 +30,11 @@ func main() {
 	todoService := todo.NewService(todoQuery)
 
 	// Example usage of the service
-	t, err := todoService.Create(context.Background(), "Buy groceries", "Milk, Bread, Eggs", time.Now().Add(24*time.Hour))
-	if err != nil {
-		panic(err)
-	}
-	fmt.Printf("Created todo: %+v\n", t)
+	//t, err := todoService.Create(context.Background(), "Buy groceries", "Milk, Bread, Eggs", time.Now().Add(24*time.Hour))
+	//if err != nil {
+	//	panic(err)
+	//}
+	//fmt.Printf("Created todo: %+v\n", t)
 
 	// Initialize the HTTP server and handlers here
 	todoHandler := todo.NewHandler(todoService, *validator.New())
