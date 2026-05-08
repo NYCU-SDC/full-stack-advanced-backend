@@ -52,7 +52,8 @@ func main() {
 	fmt.Println("Allowed origins:", allowOrigins)
 
 	fmt.Println("Server start listening on port: 8080")
-	err = http.ListenAndServe(":8080", internal.CORSMiddleware(mux.ServeHTTP, allowOrigins))
+	entryPoint := internal.RecoveryMiddleware(internal.CORSMiddleware(mux.ServeHTTP, allowOrigins))
+	err = http.ListenAndServe(":8080", entryPoint)
 	if err != nil {
 		fmt.Println("Fail to start server:", err)
 		return

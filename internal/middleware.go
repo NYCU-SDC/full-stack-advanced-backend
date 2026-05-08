@@ -40,3 +40,16 @@ func CORSMiddleware(next http.HandlerFunc, allowOrigin []string) http.HandlerFun
 		next.ServeHTTP(w, r)
 	}
 }
+
+func RecoveryMiddleware(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		defer func() {
+			if err := recover(); err != nil {
+				fmt.Println("Recovered from panic:", err)
+				ResponseWithError(w, "Internal Server Error", http.StatusInternalServerError)
+			}
+		}()
+
+		next.ServeHTTP(w, r)
+	}
+}
