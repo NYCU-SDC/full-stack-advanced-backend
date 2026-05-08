@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"todo-list/internal"
 	"todo-list/internal/todo"
 
 	"github.com/go-playground/validator/v10"
@@ -47,8 +48,11 @@ func main() {
 	mux.HandleFunc("PUT /todos/{id}", todoHandler.Update)
 	mux.HandleFunc("DELETE /todos/{id}", todoHandler.Delete)
 
+	allowOrigins := []string{"*"}
+	fmt.Println("Allowed origins:", allowOrigins)
+
 	fmt.Println("Server start listening on port: 8080")
-	err = http.ListenAndServe(":8080", mux)
+	err = http.ListenAndServe(":8080", internal.CORSMiddleware(mux.ServeHTTP, allowOrigins))
 	if err != nil {
 		fmt.Println("Fail to start server:", err)
 		return
