@@ -37,6 +37,14 @@ func CORSMiddleware(next http.HandlerFunc, allowOrigin []string) http.HandlerFun
 			return
 		}
 
+		// handle preflight
+		if r.Method == http.MethodOptions {
+			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE")
+			w.Header().Set("Access-Control-Allow-Headers", "Authorization, Content-Type")
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+
 		next.ServeHTTP(w, r)
 	}
 }
