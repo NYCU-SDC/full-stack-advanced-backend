@@ -5,3 +5,5 @@ bin
 db.go
 models.go
 queries.sql.go
+
+.env
